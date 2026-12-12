@@ -1,0 +1,5 @@
+Series RL with a 1 ms ramp
+Vdrive source 0 PWL(0 0 1m 24)
+Rload source coil 2
+Lstore coil 0 20m
+.end

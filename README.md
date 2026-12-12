@@ -1,0 +1,43 @@
+# ChargeGrid Core
+
+[Documentation](https://ahmelkholy.github.io/ChargeGrid-Core/) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
+
+Model EV charging sessions under shared site limits, estimate charge time with battery taper, and check native electromagnetic transient simulations against a closed-form reference.
+
+## Start with Python 3.10 or later
+
+```sh
+git clone https://github.com/ahmelkholy/ChargeGrid-Core.git
+cd ChargeGrid-Core
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+python examples/battery.py
+python examples/session.py
+```
+
+On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`. NumPy installs with the package.
+
+```python
+from chargegrid import TaperBatterySpec, time_to_target
+
+pack = TaperBatterySpec(60, 50, charge_efficiency=0.9)
+hours = time_to_target(pack, initial_energy_kwh=12,
+                       target_energy_kwh=54, requested_grid_power_kw=50)
+print(f"{60 * hours:.2f} min")  # 58.06 min
+```
+
+The session simulator uses constant efficiency and separate grid, connector and battery boundaries. The taper calculation runs independently. Neither verifies network feasibility.
+
+## Optional native checks
+
+Install [ngspice](https://ngspice.sourceforge.io/download.html) on PATH or point CHARGEGRID_NGSPICE to the binary. For [DPsim](https://github.com/sogno-platform/dpsim), set CHARGEGRID_DPSIM_PYTHON to a Python executable with the dpsimpy EMT DC components. Each command needs only its own engine.
+
+```sh
+python examples/transient.py ngspice
+python examples/transient.py dpsim
+```
+
+Only run trusted local models. They can execute code. Generated run folders may contain paths, source files and logs. Review before sharing. External solvers retain their own licenses.
+
+For citations use [CITATION.cff](CITATION.cff). Report solver versions, model inputs and time steps with your results.

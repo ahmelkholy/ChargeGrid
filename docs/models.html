@@ -3,10 +3,25 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Model guide · ChargeGrid</title>
 <meta name="description" content="Run EV charging sessions, calculate battery charge time and check ngspice and DPsim transients with open-source Python examples.">
-<link rel="stylesheet" href="style.css"></head>
-<body>
-<header><nav><a class="brand" href="index.html#top"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#b9f572"/><path d="M4 17h6l4-9 4 16 4-9h6" fill="none" stroke="#102926" stroke-width="2.5"/></svg>ChargeGrid</a><a href="index.html#start">Start</a><a href="models.html">Models</a><a href="index.html#engines">Solvers</a><a href="reference.html">API</a><a href="https://github.com/ahmelkholy/ChargeGrid">GitHub ↗</a></nav></header>
-<main class="guide"><h1>Model guide</h1>
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script>try { const theme = localStorage.getItem("site-theme"); if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme; } catch (_) {}</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/assets/js/site.js"></script></head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header" data-header>
+<div class="bar shell">
+<div class="header-top"><a class="wordmark" href="/" lang="en" dir="ltr"><svg class="wordmark-mark" viewBox="0 0 40 40" width="28" height="28" aria-hidden="true" focusable="false"><rect width="40" height="40" rx="9"/><path d="M9 30 20 9l11 21M13 23h14"/></svg><span>Ahmed M. Elkholy</span></a>
+<nav class="top-nav" aria-label="Top navigation"><a href="/" data-nav-key="home">Home</a><a href="/articles/" data-nav-key="articles">Writing</a><a href="/projects/" data-nav-key="projects" aria-current="true">Projects</a><a href="/publications/" data-nav-key="publications">Publications</a><a href="/talks/" data-nav-key="talks">Talks</a><a href="/certificates/" data-nav-key="certificates">Certificates</a><a href="/cv/" data-nav-key="cv">About</a>
+</nav>
+<button class="theme-toggle" type="button" data-theme-toggle data-label-light="Use light theme" data-label-dark="Use dark theme" aria-label="Toggle theme" hidden><span aria-hidden="true">◐</span></button>
+</div></div>
+</header>
+<main id="main" class="shell guide" tabindex="-1">
+<nav class="package-nav" aria-label="ChargeGrid documentation"><a class="package-name" href="index.html#top">ChargeGrid</a><a href="index.html#start">Start</a><a aria-current="page" href="models.html">Models</a><a href="index.html#engines">Solvers</a><a href="reference.html">API</a><a href="https://github.com/ahmelkholy/ChargeGrid">GitHub ↗</a></nav>
+<h1>Model guide</h1>
 <p>Choose a model by the quantity you need to predict. Start with a battery for a single charge time, a session for a site meter trace, or an electromagnetic transient (EMT) model for a circuit waveform.</p>
 <div class="links"><a href="#equipment">Equipment</a><a href="#battery">Battery</a><a href="#session">Sessions</a><a href="#v2g">PV and V2G</a><a href="#storage">Storage</a><a href="#native">Native circuits</a><a href="#limits">Scope</a></div>
 <section id="equipment"><small>01 / EQUIPMENT</small><h2>Follow power through the connection</h2>
@@ -73,5 +88,5 @@ schedule = PowerSchedule(("s",), ((12, -9),))</code></pre>
 <section id="limits"><small>07 / MODEL BOUNDARIES</small><h2>What the results establish</h2>
 <p>Session dispatch assumes constant conversion efficiency. Battery taper runs separately. The included circuit is a passive reference. The package does not infer trip queues, thermal limits, degradation dynamics, feeder voltage feasibility, optimal schedules or hardware performance.</p>
 <p><a href="reference.html">Search the API →</a> · <a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/CONTRIBUTING.md">Contribute a model →</a></p></section>
-<footer>ChargeGrid · MIT <a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/CONTRIBUTING.md">Contribute ↗</a> <a href="https://github.com/ahmelkholy/ChargeGrid/issues">Report an issue ↗</a></footer>
+<footer><a href="/projects/#chargegrid">← Related research and software</a> ChargeGrid · MIT <a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/CONTRIBUTING.md">Contribute ↗</a> <a href="https://github.com/ahmelkholy/ChargeGrid/issues">Report an issue ↗</a></footer>
 </main></body></html>

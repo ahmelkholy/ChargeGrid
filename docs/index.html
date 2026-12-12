@@ -3,14 +3,29 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ChargeGrid · EV charging simulation in Python</title>
 <meta name="description" content="Run EV charging sessions, calculate battery charge time and check ngspice and DPsim transients with open-source Python examples.">
-<link rel="stylesheet" href="style.css"><script defer src="plot.js"></script></head>
-<body>
-<header><nav><a class="brand" href="#top"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#b9f572"/><path d="M4 17h6l4-9 4 16 4-9h6" fill="none" stroke="#102926" stroke-width="2.5"/></svg>ChargeGrid</a><a href="#start">Start</a><a href="models.html">Models</a><a href="#engines">Solvers</a><a href="reference.html">API</a><a href="https://github.com/ahmelkholy/ChargeGrid">GitHub ↗</a></nav></header>
-<main id="top">
-<div class="hero"><div><small>PYTHON LIBRARY &nbsp; / &nbsp; V0.2.0</small>
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script>try { const theme = localStorage.getItem("site-theme"); if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme; } catch (_) {}</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/assets/js/site.js"></script><script defer src="plot.js"></script></head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header" data-header>
+<div class="bar shell">
+<div class="header-top"><a class="wordmark" href="/" lang="en" dir="ltr"><svg class="wordmark-mark" viewBox="0 0 40 40" width="28" height="28" aria-hidden="true" focusable="false"><rect width="40" height="40" rx="9"/><path d="M9 30 20 9l11 21M13 23h14"/></svg><span>Ahmed M. Elkholy</span></a>
+<nav class="top-nav" aria-label="Top navigation"><a href="/" data-nav-key="home">Home</a><a href="/articles/" data-nav-key="articles">Writing</a><a href="/projects/" data-nav-key="projects" aria-current="true">Projects</a><a href="/publications/" data-nav-key="publications">Publications</a><a href="/talks/" data-nav-key="talks">Talks</a><a href="/certificates/" data-nav-key="certificates">Certificates</a><a href="/cv/" data-nav-key="cv">About</a>
+</nav>
+<button class="theme-toggle" type="button" data-theme-toggle data-label-light="Use light theme" data-label-dark="Use dark theme" aria-label="Toggle theme" hidden><span aria-hidden="true">◐</span></button>
+</div></div>
+</header>
+<main id="main" class="shell package" tabindex="-1">
+<nav class="package-nav" aria-label="ChargeGrid documentation"><a class="package-name" href="index.html#top">ChargeGrid</a><a href="#start">Start</a><a href="models.html">Models</a><a href="#engines">Solvers</a><a href="reference.html">API</a><a href="https://github.com/ahmelkholy/ChargeGrid">GitHub ↗</a></nav>
+
+<div class="calculator"><div><p class="eyebrow">ChargeGrid · Python library · v0.2.0</p>
 <h1>How long will<br>charging take?</h1>
-<p>Explore how a battery’s acceptance limit changes the time to charge. Then run the same calculation in Python, model a shared site or test a circuit in a native solver.</p>
-<a class="button" href="#start">Run your first model ↓</a></div>
+<p>Move the slider to change the power drawn from the grid. Watch what happens to the curve between 80% and 90% as the battery starts to limit the power.</p>
+<a class="button" href="#start">Run the Python example ↓</a><p><a href="/articles/2026/12/chargegrid/">ChargeGrid and the missing 25.2 kWh</a></p></div>
 <div class="panel">
 <div class="row"><label for="power">Grid request</label><output id="watts" for="power">50 kW</output></div>
 <input type="range" min="5" max="120" value="50" id="power">
@@ -39,9 +54,10 @@ hours = time_to_target(pack, initial_energy_kwh=12,
 print(round(hours * 60, 2))</code></pre>
 <p>At 50 kW the result is 58.06 minutes. Above 80% state of charge (SOC), the battery’s acceptance limit falls linearly to zero at full capacity. A smaller request can delay the point where this limit starts to bind. At 100% the ideal model takes infinite time.</p></section>
 <section id="sessions"><small>02 / SITE MODEL</small><h2>Find an energy shortfall</h2>
+<p>Try the <a href="/articles/2026/12/chargegrid/#site-limit">one-hour charging example</a> to see how changing the site limit affects departure energy.</p>
 <p>Run <a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/examples/session.py">session.py</a> to connect a 60 kWh vehicle for an hour. It arrives with 12 kWh and needs 48 kWh. A 12 kW site connection and 90% charger efficiency add 10.8 kWh.</p>
 <pre><code>python examples/session.py</code></pre>
-<div class="stats"><div>Grid energy<b>12 kWh</b></div><div>Departure<b>22.8 kWh</b></div><div>Shortfall<b>25.2 kWh</b></div></div>
+<div class="results"><div>Grid energy<b>12 kWh</b></div><div>Departure<b>22.8 kWh</b></div><div>Shortfall<b>25.2 kWh</b></div></div>
 <p>Change the site limit in <code>SiteProfile</code> to 40 kW and repeat. The shortfall drops to zero. This session model uses constant efficiency without battery taper. It does not solve feeder voltages or infer queues.</p></section>
 <section id="engines"><small>03 / NATIVE SOLVERS</small><h2>Check an electromagnetic transient</h2>
 <p>The example drives a 2 Ω resistor and 20 mH inductor in series with a 0–24 V ramp lasting 1 ms. Each solver integrates its own model. The script compares current against the analytical response at every native timestamp over 50 ms.</p>
@@ -70,5 +86,5 @@ python examples/transient.py dpsim</code></pre>
 <details><summary>Native models and traces</summary>
 <p><code>probe_emt_engine(EmtEngineConfig("dpsim"))</code> reports availability, version and diagnostic. Build an EmtModelSpec with relative entry file and EmtChannel definitions in SI units. Wrap it in <code>EmtEpisodeRequest(model, stop_time_s, max_step_s, output_step_s)</code>.</p>
 <p><code>run_emt_episode(request, output_dir, config=config)</code> requires a new directory. Check <code>result.successful</code> and <code>result.diagnostic</code> before accessing <code>result.time_s</code> and <code>result.channel(name).values</code>. See the <a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/examples/transient.py">complete implementation</a>.</p></details></section>
-<footer>ChargeGrid · MIT <a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/CONTRIBUTING.md">Contribute ↗</a> <a href="https://github.com/ahmelkholy/ChargeGrid/issues">Report an issue ↗</a></footer>
+<footer><a href="/projects/#chargegrid">← Related research and software</a> ChargeGrid · MIT <a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/CONTRIBUTING.md">Contribute ↗</a> <a href="https://github.com/ahmelkholy/ChargeGrid/issues">Report an issue ↗</a></footer>
 </main></body></html>

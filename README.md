@@ -1,5 +1,12 @@
 # ChargeGrid
 
+[![Tests](https://github.com/ahmelkholy/ChargeGrid/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/ahmelkholy/ChargeGrid/actions/workflows/test.yml)
+[![Pages](https://github.com/ahmelkholy/ChargeGrid/actions/workflows/pages/pages-build-deployment/badge.svg?branch=main)](https://ahmelkholy.github.io/ChargeGrid/)
+[![Latest tag](https://img.shields.io/github/v/tag/ahmelkholy/ChargeGrid?sort=semver&label=release)](https://github.com/ahmelkholy/ChargeGrid/tags)
+[![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://github.com/ahmelkholy/ChargeGrid/blob/main/pyproject.toml)
+[![License](https://img.shields.io/github/license/ahmelkholy/ChargeGrid)](https://github.com/ahmelkholy/ChargeGrid/blob/main/LICENSE)
+[![Contributions](https://img.shields.io/badge/PRs-welcome-16845B)](https://github.com/ahmelkholy/ChargeGrid/blob/main/CONTRIBUTING.md)
+
 [Documentation](https://ahmelkholy.github.io/ChargeGrid/) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
 
 Model EV charging sessions under shared site limits, estimate charge time with battery taper, and check native electromagnetic transient simulations against a closed-form reference.
@@ -37,6 +44,9 @@ print(f"{60 * hours:.2f} min")  # 58.06 min
 The session simulator uses constant efficiency and separate grid, connector and battery boundaries. The taper calculation runs independently. Neither verifies network feasibility.
 
 ## Optional native checks
+
+[![ngspice version tested](https://img.shields.io/badge/ngspice-47%20tested-19665a)](https://ahmelkholy.github.io/ChargeGrid/#engines)
+[![DPsim version tested](https://img.shields.io/badge/DPsim-1.4.0%20tested-19665a)](https://ahmelkholy.github.io/ChargeGrid/#engines)
 
 Install [ngspice](https://ngspice.sourceforge.io/download.html) on PATH or point CHARGEGRID_NGSPICE to the binary. For [DPsim](https://github.com/sogno-platform/dpsim), set CHARGEGRID_DPSIM_PYTHON to a Python executable with the dpsimpy EMT DC components. Each command needs only its own engine.
 

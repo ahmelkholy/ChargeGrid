@@ -58,3 +58,17 @@ def test_native(engine, tmp_path):
         pytest.skip(f"{engine} unavailable")
     for us in (100, 50, 25):
         assert check(engine, us / 1e6, Path(tmp_path) / str(us)) < 0.01
+
+
+def test_bidirectional_meter_balance():
+    from examples.bidirectional import run as visit
+
+    result = visit()
+    assert result.session_grid_power_kw[0] == pytest.approx([10, -6])
+    assert result.net_grid_kw[0] == pytest.approx([8, -4])
+    assert result.battery_energy_kwh[0] == pytest.approx([30, 39, 39 - 6 / 0.9])
+    assert result.energy_cost_by_site[0] == pytest.approx(1.2)
+    assert result.import_emissions_kg_by_site[0] == pytest.approx(3.2)
+    assert result.request_tracking_error_kwh == pytest.approx(5)
+    assert result.feasible and not result.requested_schedule_feasible
+    assert visit(False).session_grid_power_kw[0, 1] == 0

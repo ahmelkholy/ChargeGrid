@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ChargeGrid Core · EV charging simulation in Python</title>
+<title>ChargeGrid · EV charging simulation in Python</title>
 <meta name="description" content="Run EV charging sessions, calculate battery charge time and check ngspice and DPsim transients with open-source Python examples.">
 <link rel="stylesheet" href="style.css"><script defer src="plot.js"></script></head>
 <body>
-<header><nav><a class="brand" href="#top"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#b9f572"/><path d="M4 17h6l4-9 4 16 4-9h6" fill="none" stroke="#102926" stroke-width="2.5"/></svg>ChargeGrid Core</a><a href="#start">Quickstart</a><a href="#engines">Solvers</a><a href="#api">API</a><a href="https://github.com/ahmelkholy/ChargeGrid-Core">GitHub ↗</a></nav></header>
+<header><nav><a class="brand" href="#top"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#b9f572"/><path d="M4 17h6l4-9 4 16 4-9h6" fill="none" stroke="#102926" stroke-width="2.5"/></svg>ChargeGrid</a><a href="#start">Start</a><a href="models.html">Models</a><a href="#engines">Solvers</a><a href="reference.html">API</a><a href="https://github.com/ahmelkholy/ChargeGrid">GitHub ↗</a></nav></header>
 <main id="top">
-<div class="hero"><div><small>PYTHON LIBRARY &nbsp; / &nbsp; V0.1.0</small>
+<div class="hero"><div><small>PYTHON LIBRARY &nbsp; / &nbsp; V0.2.0</small>
 <h1>How long will<br>charging take?</h1>
 <p>Explore how a battery’s acceptance limit changes the time to charge. Then run the same calculation in Python, model a shared site or test a circuit in a native solver.</p>
 <a class="button" href="#start">Run your first model ↓</a></div>
@@ -20,10 +20,11 @@
 <g fill="#c2d5d0" font-size="11"><text x="0" y="24">90%</text><text x="0" y="89">55%</text><text x="0" y="154">20%</text><text x="38" y="171">0</text><text x="344" y="171" text-anchor="end" id="axis"></text></g>
 <path id="curve" stroke="#b9f572" stroke-width="3" fill="none"/></svg>
 <div class="caption">60 kWh capacity · 50 kW battery limit · 90% efficiency</div></div></div>
+<div class="guides"><a href="models.html"><b>Model guide →</b>Equipment, schedules, V2G, PV and energy balance</a><a href="reference.html"><b>Python reference →</b>Browse classes, arguments and return types</a><a href="#engines"><b>Solver checks ↓</b>Reproduce the two native circuit runs</a></div>
 <section id="start"><small>01 / QUICKSTART</small><h2>Run a charging calculation</h2>
 <p>Start with Python 3.10+ and Git. The package installs NumPy. Both native solvers are optional.</p>
-<pre><code>git clone https://github.com/ahmelkholy/ChargeGrid-Core.git
-cd ChargeGrid-Core
+<pre><code>git clone https://github.com/ahmelkholy/ChargeGrid.git
+cd ChargeGrid
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install .
@@ -38,7 +39,7 @@ hours = time_to_target(pack, initial_energy_kwh=12,
 print(round(hours * 60, 2))</code></pre>
 <p>At 50 kW the result is 58.06 minutes. Above 80% state of charge (SOC), the battery’s acceptance limit falls linearly to zero at full capacity. A smaller request can delay the point where this limit starts to bind. At 100% the ideal model takes infinite time.</p></section>
 <section id="sessions"><small>02 / SITE MODEL</small><h2>Find an energy shortfall</h2>
-<p>Run <a href="https://github.com/ahmelkholy/ChargeGrid-Core/blob/main/examples/session.py">session.py</a> to connect a 60 kWh vehicle for an hour. It arrives with 12 kWh and needs 48 kWh. A 12 kW site connection and 90% charger efficiency add 10.8 kWh.</p>
+<p>Run <a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/examples/session.py">session.py</a> to connect a 60 kWh vehicle for an hour. It arrives with 12 kWh and needs 48 kWh. A 12 kW site connection and 90% charger efficiency add 10.8 kWh.</p>
 <pre><code>python examples/session.py</code></pre>
 <div class="stats"><div>Grid energy<b>12 kWh</b></div><div>Departure<b>22.8 kWh</b></div><div>Shortfall<b>25.2 kWh</b></div></div>
 <p>Change the site limit in <code>SiteProfile</code> to 40 kW and repeat. The shortfall drops to zero. This session model uses constant efficiency without battery taper. It does not solve feeder voltages or infer queues.</p></section>
@@ -59,7 +60,7 @@ python examples/transient.py dpsim</code></pre>
 <tr><td>100 µs</td><td>56.06 µA</td><td>90.16 µA</td></tr><tr><td>50 µs</td><td>19.35 µA</td><td>22.21 µA</td></tr><tr><td>25 µs</td><td>5.62 µA</td><td>5.99 µA</td></tr></tbody></table>
 <p>These values describe one synthetic circuit. Builds and platforms may vary. Each example exits with an error above 10 mA. Missing solvers produce diagnostics without substituting another engine.</p>
 <aside>Run only trusted native models and plugins. They execute with your permissions. Output folders can contain absolute paths, model sources and logs. Review them before sharing.</aside></section>
-<section id="api"><small>04 / REFERENCE</small><h2>Python API</h2>
+<section id="api"><small>04 / REFERENCE</small><h2>Python API</h2><p><a href="reference.html">Search the complete reference →</a></p>
 <p>Import these names from <code>chargegrid</code>. Expand a group for the units and return values.</p>
 <details open><summary>Battery energy and time</summary>
 <p><code>TaperBatterySpec(battery_capacity_kwh, max_battery_charge_kw, ...)</code> sets battery-side ratings. Discharge defaults to disabled. Positive grid power charges and negative power exports.</p>
@@ -68,6 +69,6 @@ python examples/transient.py dpsim</code></pre>
 <p><code>simulate_charging_sessions(scenario, schedule=None)</code> accepts a ChargingScenario and optional PowerSchedule from <code>chargegrid.charging_models</code>. Use hours and kW. Result rows follow the session or site IDs. Energy has one more time column than power. Inspect <code>connected</code>, <code>outcomes</code> and <code>violations</code> before interpreting a schedule.</p></details>
 <details><summary>Native models and traces</summary>
 <p><code>probe_emt_engine(EmtEngineConfig("dpsim"))</code> reports availability, version and diagnostic. Build an EmtModelSpec with relative entry file and EmtChannel definitions in SI units. Wrap it in <code>EmtEpisodeRequest(model, stop_time_s, max_step_s, output_step_s)</code>.</p>
-<p><code>run_emt_episode(request, output_dir, config=config)</code> requires a new directory. Check <code>result.successful</code> and <code>result.diagnostic</code> before accessing <code>result.time_s</code> and <code>result.channel(name).values</code>. See the <a href="https://github.com/ahmelkholy/ChargeGrid-Core/blob/main/examples/transient.py">complete implementation</a>.</p></details></section>
-<footer>ChargeGrid Core · MIT <a href="https://github.com/ahmelkholy/ChargeGrid-Core/blob/main/CONTRIBUTING.md">Contribute ↗</a> <a href="https://github.com/ahmelkholy/ChargeGrid-Core/issues">Report an issue ↗</a></footer>
+<p><code>run_emt_episode(request, output_dir, config=config)</code> requires a new directory. Check <code>result.successful</code> and <code>result.diagnostic</code> before accessing <code>result.time_s</code> and <code>result.channel(name).values</code>. See the <a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/examples/transient.py">complete implementation</a>.</p></details></section>
+<footer>ChargeGrid · MIT <a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/CONTRIBUTING.md">Contribute ↗</a> <a href="https://github.com/ahmelkholy/ChargeGrid/issues">Report an issue ↗</a></footer>
 </main></body></html>

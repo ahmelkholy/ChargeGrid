@@ -1,4 +1,4 @@
-# Contributing to ChargeGrid Core
+# Contributing to ChargeGrid
 
 Open an issue with a minimal synthetic example, expected units, observed values and package versions. For a change, fork the repository and create a topic branch. From your clone in an activated virtual environment run
 

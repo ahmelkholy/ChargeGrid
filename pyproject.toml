@@ -3,8 +3,8 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "chargegrid-core"
-version = "0.1.0"
+name = "chargegrid"
+version = "0.2.0"
 description = "EV charging sessions, battery taper and native electromagnetic transients"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.24"]
@@ -12,8 +12,8 @@ license = "MIT"
 readme = "README.md"
 
 [project.urls]
-Documentation = "https://ahmelkholy.github.io/ChargeGrid-Core/"
-Repository = "https://github.com/ahmelkholy/ChargeGrid-Core"
+Documentation = "https://ahmelkholy.github.io/ChargeGrid/"
+Repository = "https://github.com/ahmelkholy/ChargeGrid"
 
 [tool.setuptools]
 package-dir = {"" = "src"}

@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python reference · ChargeGrid</title>
+<meta name="description" content="Run EV charging sessions, calculate battery charge time and check ngspice and DPsim transients with open-source Python examples.">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<header><nav><a class="brand" href="index.html#top"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#b9f572"/><path d="M4 17h6l4-9 4 16 4-9h6" fill="none" stroke="#102926" stroke-width="2.5"/></svg>ChargeGrid</a><a href="index.html#start">Start</a><a href="models.html">Models</a><a href="index.html#engines">Solvers</a><a href="reference.html">API</a><a href="https://github.com/ahmelkholy/ChargeGrid">GitHub ↗</a></nav></header>
+<main class="guide"><h1>Python reference</h1>
+<p>Browse 46 classes and functions in six modules. Expand a name for its typed arguments, defaults and methods. Import from the module shown above each group. Start with the <a href="models.html">model guide</a> for units and assumptions.</p>
+<label for="filter">Find a symbol or parameter</label><input id="filter" type="search" placeholder="Try reserve_soc or EmtChannel">
+<div role="status" id="matches"></div><section id="battery_taper"><h2>chargegrid.battery_taper</h2><details id="TaperBatterySpec"><summary>TaperBatterySpec</summary><p>Battery-side ratings and aggregate grid-to/from-battery efficiencies.
+
+The transition is defined against physical capacity, even when max_soc &lt; 1.
+Efficiencies combine all conversion stages between the selected grid meter
+and stored battery energy. Ratings do not declare vehicle/charger consent.</p><pre><code>TaperBatterySpec(
+    battery_capacity_kwh: float,
+    max_battery_charge_kw: float,
+    transition_soc: float = 0.8,
+    max_battery_discharge_kw: float = 0.0,
+    min_soc: float = 0.0,
+    max_soc: float = 1.0,
+    charge_efficiency: float = 1.0,
+    discharge_efficiency: float = 1.0
+)
+
+@property min_energy_kwh(self) → float
+@property max_energy_kwh(self) → float</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/battery_taper.py#L25">Source ↗</a></details><details id="PowerInterval"><summary>PowerInterval</summary><p>Average and instantaneous signed power over one constant-request interval.
+
+Start is immediately after applying the request. End includes any target or
+bound cutoff occurring exactly at the endpoint. Extrema include both ends;
+this primitive&#x27;s power is monotone between them. Export is negative, so use
+peak_absolute_kw (or minimum_kw) when checking export loading. Average power
+is an energy-accounting quantity and must not substitute for instantaneous
+grid peaks. Per-battery extrema alone do not specify coincident site peaks.</p><pre><code>PowerInterval(
+    average_kw: float,
+    start_kw: float,
+    end_kw: float,
+    minimum_kw: float,
+    maximum_kw: float
+)
+
+@property peak_absolute_kw(self) → float</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/battery_taper.py#L84">Source ↗</a></details><details id="TaperStepResult"><summary>TaperStepResult</summary><p>Integrated energies and powers; battery/grid energies are signed inward.
+
+time_to_target_hours is None when no target was supplied and math.inf when
+unattainable. target_reached follows analytic time, not a rounded SOC test.
+Stored energy and integrated energy can differ by floating-point roundoff.</p><pre><code>TaperStepResult(
+    initial_energy_kwh: float,
+    final_energy_kwh: float,
+    battery_energy_delta_kwh: float,
+    grid_energy_kwh: float,
+    conversion_loss_kwh: float,
+    duration_hours: float,
+    grid_power: PowerInterval,
+    battery_power: PowerInterval,
+    time_to_target_hours: float | None,
+    target_reached: bool | None
+)</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/battery_taper.py#L107">Source ↗</a></details><details id="grid_power_before_cutoff"><summary>grid_power_before_cutoff</summary><p>Left-limit grid power at a reached energy under the held request.
+
+This evaluates the same acceptance/efficiency law as advance_battery, before
+applying an operational SOC or external target cutoff. It is useful at a
+joint event boundary, not a command to continue beyond that energy. At
+physical SOC=1 the charge acceptance is still zero.</p><pre><code>grid_power_before_cutoff(spec: TaperBatterySpec, *, energy_kwh: float, requested_grid_power_kw: float) → float</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/battery_taper.py#L178">Source ↗</a></details><details id="time_to_target"><summary>time_to_target</summary><p>Hours to a directional target under a constant request, or math.inf.
+
+Charging attains E &gt;= target; discharging attains E &lt;= target. An already
+satisfied directional target takes zero time, even when discharge is
+disabled. With a zero request, only an already-equal target is attained.
+Exact physical capacity takes infinite time when charging from below;
+operational max_soc &lt; 1 is reached in finite time for a positive request.</p><pre><code>time_to_target(spec: TaperBatterySpec, *, initial_energy_kwh: float, target_energy_kwh: float, requested_grid_power_kw: float) → float</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/battery_taper.py#L231">Source ↗</a></details><details id="advance_battery"><summary>advance_battery</summary><p>Integrate a constant signed grid request, stopping at a bound or target.
+
+Positive requests charge with continuous SOC taper. Negative requests use
+constant battery discharge power. A supplied target is a directional stop
+condition as documented by time_to_target; an already-satisfied target
+holds the initial state. Duration must be finite and strictly positive.
+
+The analytic solution is independent of time subdivision up to floating-
+point precision. After exponential roundoff, finite charging from below
+physical capacity retains the nearest representable energy below capacity.
+This numerical floor does not make an exact-full target attainable.
+Finite stop times within eight ULPs of the interval duration share the
+endpoint, keeping the stop state, end power and event flag consistent.</p><pre><code>advance_battery(spec: TaperBatterySpec, *, initial_energy_kwh: float, requested_grid_power_kw: float, duration_hours: float, target_energy_kwh: float | None=None) → TaperStepResult</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/battery_taper.py#L282">Source ↗</a></details></section><section id="charging_models"><h2>chargegrid.charging_models</h2><details id="TimeGrid"><summary>TimeGrid</summary><p>Interval boundaries; durations may vary and the horizon may span days.</p><pre><code>TimeGrid(
+    edges_hours: tuple[float, ...]
+)
+
+@property n_steps(self) → int
+@property durations_hours(self) → tuple[float, ...]</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/charging_models.py#L62">Source ↗</a></details><details id="ConnectorSpec"><summary>ConnectorSpec</summary><p></p><pre><code>ConnectorSpec(
+    connector_id: str,
+    current_type: str
+)</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/charging_models.py#L90">Source ↗</a></details><details id="VehicleInterface"><summary>VehicleInterface</summary><p>Vehicle inlet limits; efficiency converts connector power to/from battery.</p><pre><code>VehicleInterface(
+    connector_id: str,
+    max_charge_kw: float,
+    max_discharge_kw: float = 0.0,
+    charge_efficiency: float = 1.0,
+    discharge_efficiency: float = 1.0
+)</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/charging_models.py#L104">Source ↗</a></details><details id="VehicleSpec"><summary>VehicleSpec</summary><p>User-defined vehicle type with battery-side power and energy bounds.</p><pre><code>VehicleSpec(
+    vehicle_type_id: str,
+    battery_capacity_kwh: float,
+    max_battery_charge_kw: float,
+    interfaces: tuple[VehicleInterface, ...],
+    max_battery_discharge_kw: float = 0.0,
+    min_soc: float = 0.0,
+    max_soc: float = 1.0,
+    throughput_cost_per_kwh: float = 0.0
+)
+
+interface(self, connector_id: str) → VehicleInterface</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/charging_models.py#L122">Source ↗</a></details><details id="ChargerSpec"><summary>ChargerSpec</summary><p>One outlet model. Converter efficiencies relate grid and connector power.
+
+Multiple connector options share one physical port; simultaneous outlets
+must be declared as separate ChargingPort instances.</p><pre><code>ChargerSpec(
+    charger_type_id: str,
+    current_type: str,
+    connector_ids: tuple[str, ...],
+    max_grid_import_kw: float,
+    max_connector_charge_kw: float,
+    max_grid_export_kw: float = 0.0,
+    max_connector_discharge_kw: float = 0.0,
+    charge_efficiency: float = 1.0,
+    discharge_efficiency: float = 1.0
+)</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/charging_models.py#L158">Source ↗</a></details><details id="ChargingPort"><summary>ChargingPort</summary><p></p><pre><code>ChargingPort(
+    port_id: str,
+    charger_type_id: str,
+    site_id: str
+)</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/charging_models.py#L197">Source ↗</a></details><details id="ChargingSession"><summary>ChargingSession</summary><p>Connection is [arrival_hour, departure_hour); input SOC is at arrival.
+
+Repeated sessions may reference the same physical vehicle_id, with each
+arrival SOC supplied by a travel/data adapter. Trips are not inferred here.</p><pre><code>ChargingSession(
+    session_id: str,
+    vehicle_id: str,
+    vehicle_type_id: str,
+    port_id: str,
+    connector_id: str,
+    arrival_hour: float,
+    departure_hour: float,
+    initial_soc: float,
+    required_departure_soc: float,
+    allow_v2g: bool = False,
+    reserve_soc: float = 0.0
+)</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/charging_models.py#L208">Source ↗</a></details><details id="SiteProfile"><summary>SiteProfile</summary><p>Piecewise-constant site profiles on the scenario&#x27;s input TimeGrid.
+
+Import/export limits are net active power at the site grid connection.
+PV is available AC-side power. Defaults mean zero load/PV/price/emissions
+and no derating; resolved experiments record these assumptions explicitly.
+Negative purchase/sale prices are permitted. Carbon is gross-import only.</p><pre><code>SiteProfile(
+    site_id: str,
+    import_limit_kw: tuple[float, ...],
+    export_limit_kw: tuple[float, ...] | None = None,
+    base_load_kw: tuple[float, ...] | None = None,
+    pv_available_kw: tuple[float, ...] | None = None,
+    import_price_per_kwh: tuple[float, ...] | None = None,
+    export_price_per_kwh: tuple[float, ...] | None = None,
+    import_carbon_kg_per_kwh: tuple[float, ...] | None = None,
+    charger_power_derating: tuple[float, ...] | None = None,
+    reactive_power_kvar: tuple[float, ...] | None = None,
+    grid_bus: str | int | None = None,
+    transport_node: str | None = None
+)</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/charging_models.py#L247">Source ↗</a></details><details id="StationaryStorageSpec"><summary>StationaryStorageSpec</summary><p>An installed constant-efficiency battery at a declared site AC meter.
+
+Positive terminal power charges storage. Ratings are grid-side kW; energy
+bounds and throughput cost apply at the stored-energy boundary. Initial
+energy is supplied as a separate operating state.</p><pre><code>StationaryStorageSpec(
+    storage_id: str,
+    site_id: str,
+    energy_capacity_kwh: float,
+    max_grid_charge_kw: float,
+    max_grid_discharge_kw: float,
+    charge_efficiency: float,
+    discharge_efficiency: float,
+    min_energy_kwh: float = 0.0,
+    max_energy_kwh: float | None = None,
+    throughput_cost_per_kwh: float = 0.0,
+    label: str = &#x27;&#x27;
+)</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/charging_models.py#L305">Source ↗</a></details><details id="ChargingScenario"><summary>ChargingScenario</summary><p></p><pre><code>ChargingScenario(
+    time: TimeGrid,
+    connectors: tuple[ConnectorSpec, ...],
+    vehicles: tuple[VehicleSpec, ...],
+    chargers: tuple[ChargerSpec, ...],
+    ports: tuple[ChargingPort, ...],
+    sites: tuple[SiteProfile, ...],
+    sessions: tuple[ChargingSession, ...],
+    schema_version: int = 1
+)</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/charging_models.py#L359">Source ↗</a></details><details id="PowerSchedule"><summary>PowerSchedule</summary><p>Signed grid-side kW per session and input interval; positive is G2V.</p><pre><code>PowerSchedule(
+    session_ids: tuple[str, ...],
+    grid_power_kw: tuple[tuple[float, ...], ...]
+)</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/charging_models.py#L462">Source ↗</a></details></section><section id="charging"><h2>chargegrid.charging</h2><details id="ChargingLimits"><summary>ChargingLimits</summary><p></p><pre><code>ChargingLimits(
+    max_grid_charge_kw: float,
+    max_grid_discharge_kw: float,
+    charge_efficiency: float,
+    discharge_efficiency: float
+)</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/charging.py#L24">Source ↗</a></details><details id="charging_limits"><summary>charging_limits</summary><p>Intersect limits after converting them to the same grid-side boundary.</p><pre><code>charging_limits(vehicle: VehicleSpec, charger: ChargerSpec, connector_id: str, *, allow_v2g: bool=False) → ChargingLimits</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/charging.py#L31">Source ↗</a></details><details id="SessionOutcome"><summary>SessionOutcome</summary><p></p><pre><code>SessionOutcome(
+    session_id: str,
+    initial_energy_kwh: float,
+    departure_energy_kwh: float,
+    required_departure_energy_kwh: float,
+    departure_shortfall_kwh: float,
+    battery_throughput_kwh: float,
+    throughput_cost: float
+)</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/charging.py#L66">Source ↗</a></details><details id="ChargingResult"><summary>ChargingResult</summary><p>Rows follow declared IDs; energy states have one extra boundary column.
+
+Grid/connector/battery power are signed, positive into the vehicle. Session
+energy is held at its initial/final value outside the connection window;
+the connected mask distinguishes those padded states from active sessions.
+Site import/export are nonnegative; net_grid_kw is signed into the site.</p><pre><code>ChargingResult(
+    time_edges_hours: np.ndarray,
+    input_time_indices: np.ndarray,
+    session_ids: tuple[str, ...],
+    site_ids: tuple[str, ...],
+    connected: np.ndarray,
+    requested_grid_power_kw: np.ndarray,
+    session_grid_power_kw: np.ndarray,
+    connector_power_kw: np.ndarray,
+    battery_power_kw: np.ndarray,
+    battery_energy_kwh: np.ndarray,
+    conversion_losses_kw: np.ndarray,
+    site_ev_power_kw: np.ndarray,
+    base_load_kw: np.ndarray,
+    pv_available_kw: np.ndarray,
+    pv_used_kw: np.ndarray,
+    pv_curtailed_kw: np.ndarray,
+    grid_import_kw: np.ndarray,
+    grid_export_kw: np.ndarray,
+    energy_cost_by_site: np.ndarray,
+    import_emissions_kg_by_site: np.ndarray,
+    outcomes: tuple[SessionOutcome, ...],
+    violations: tuple[ConstraintViolation, ...],
+    control_mode: str
+)
+
+@property time_hours(self) → np.ndarray
+@property interval_hours(self) → np.ndarray
+@property net_grid_kw(self) → np.ndarray
+@property feasible(self) → bool
+@property requests_followed(self) → bool
+@property requested_schedule_feasible(self) → bool
+@property request_tracking_error_kwh(self) → float
+@property total_cost(self) → float
+to_dict(self) → dict</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/charging.py#L77">Source ↗</a></details><details id="SitePowerAllocation"><summary>SitePowerAllocation</summary><p></p><pre><code>SitePowerAllocation(
+    charge_kw: tuple[float, ...],
+    discharge_kw: tuple[float, ...],
+    pv_used_kw: float,
+    net_grid_kw: float
+)</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/charging.py#L183">Source ↗</a></details><details id="allocate_site_power"><summary>allocate_site_power</summary><p>Allocate grid-side requests in supplied priority order, with PV priority.
+
+Requests must already respect equipment/battery limits. This shared power
+primitive has no interval averaging: the event-driven mobility engine uses
+it between completion events, and the session engine uses it for commands.
+Unavoidable base-load overloads remain in net_grid_kw for callers to report.</p><pre><code>allocate_site_power(charge_requests_kw: tuple[float, ...], discharge_requests_kw: tuple[float, ...], *, base_load_kw: float, pv_available_kw: float, import_limit_kw: float, export_limit_kw: float) → SitePowerAllocation</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/charging.py#L190">Source ↗</a></details><details id="simulate_charging_sessions"><summary>simulate_charging_sessions</summary><p>Evaluate full session windows and expose curtailed commands and shortfalls.
+
+Event refinement preserves partial-window energy and site peaks. Commands
+are saturated by equipment/SOC limits; site charge/export allocation uses
+earliest departure, then session ID. EV export is reduced before PV is
+curtailed. Exogenous base-load overloads remain explicit violations.</p><pre><code>simulate_charging_sessions(scenario: ChargingScenario, schedule: PowerSchedule | None=None) → ChargingResult</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/charging.py#L250">Source ↗</a></details></section><section id="contracts"><h2>chargegrid.contracts</h2><details id="ConstraintViolation"><summary>ConstraintViolation</summary><p>Single feasibility or engineering-limit violation.</p><pre><code>ConstraintViolation(
+    name: str,
+    magnitude: float,
+    limit: float | None = None,
+    unit: str = &#x27;&#x27;,
+    location: str | int | None = None,
+    time_index: int | None = None,
+    metadata: JsonDict = field(default_factory=dict)
+)
+
+to_dict(self) → JsonDict</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/contracts.py#L37">Source ↗</a></details></section><section id="emt_models"><h2>chargegrid.emt_models</h2><details id="EmtEngineConfig"><summary>EmtEngineConfig</summary><p></p><pre><code>EmtEngineConfig(
+    engine: str = &#x27;ngspice&#x27;,
+    executable: str | None = None,
+    timeout_seconds: float = 120.0,
+    max_output_bytes: int = 64 * 1024 * 1024
+)</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/emt_models.py#L39">Source ↗</a></details><details id="EmtChannel"><summary>EmtChannel</summary><p></p><pre><code>EmtChannel(
+    channel_id: str,
+    native_signal: str,
+    quantity: str,
+    unit: str,
+    reference: str,
+    positive_direction: str,
+    reference_signal: str | None = None,
+    scale: float = 1.0
+)</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/emt_models.py#L55">Source ↗</a></details><details id="EmtModelSpec"><summary>EmtModelSpec</summary><p></p><pre><code>EmtModelSpec(
+    model_id: str,
+    source_dir: str,
+    entry_file: str,
+    model_format: str,
+    channels: tuple[EmtChannel, ...],
+    dependencies: tuple[str, ...] = (),
+    fidelity: str = &#x27;passive_lumped&#x27;,
+    required_capabilities: tuple[str, ...] = (&#x27;passive_transient&#x27;,)
+)</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/emt_models.py#L88">Source ↗</a></details><details id="EmtEpisodeRequest"><summary>EmtEpisodeRequest</summary><p></p><pre><code>EmtEpisodeRequest(
+    model: EmtModelSpec,
+    stop_time_s: float,
+    max_step_s: float,
+    output_step_s: float,
+    relative_tolerance: float = 1e-06,
+    absolute_current_tolerance_a: float = 1e-10,
+    absolute_voltage_tolerance_v: float = 1e-09,
+    method: str = &#x27;trapezoidal&#x27;,
+    initialization: str = &#x27;native_operating_point&#x27;
+)</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/emt_models.py#L120">Source ↗</a></details><details id="EmtEngineProbe"><summary>EmtEngineProbe</summary><p></p><pre><code>EmtEngineProbe(
+    engine: str,
+    availability: str,
+    executable: str | None,
+    version: str | None,
+    model_formats: tuple[str, ...],
+    capabilities: tuple[str, ...],
+    diagnostic: str = &#x27;&#x27;,
+    license_status: str = &#x27;not_required&#x27;,
+    executable_sha256: str | None = None,
+    native_module_sha256: str | None = None
+)
+
+to_dict(self) → dict</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/emt_models.py#L156">Source ↗</a></details><details id="EmtNativeSignal"><summary>EmtNativeSignal</summary><p></p><pre><code>EmtNativeSignal(
+    name: str,
+    values: tuple[float, ...]
+)</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/emt_models.py#L173">Source ↗</a></details><details id="EmtBackendOutput"><summary>EmtBackendOutput</summary><p>Native samples; the common runner validates and maps them to SI channels.</p><pre><code>EmtBackendOutput(
+    time_s: tuple[float, ...],
+    signals: tuple[EmtNativeSignal, ...],
+    solver_diagnostics: tuple[str, ...] = ()
+)</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/emt_models.py#L179">Source ↗</a></details><details id="EmtTrace"><summary>EmtTrace</summary><p></p><pre><code>EmtTrace(
+    channel: EmtChannel,
+    values: tuple[float, ...]
+)</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/emt_models.py#L188">Source ↗</a></details><details id="EmtArtifact"><summary>EmtArtifact</summary><p></p><pre><code>EmtArtifact(
+    path: str,
+    sha256: str,
+    size_bytes: int
+)</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/emt_models.py#L194">Source ↗</a></details><details id="EmtEpisodeResult"><summary>EmtEpisodeResult</summary><p></p><pre><code>EmtEpisodeResult(
+    engine: EmtEngineProbe,
+    model_id: str,
+    execution_status: str,
+    diagnostic: str,
+    time_s: tuple[float, ...] = (),
+    traces: tuple[EmtTrace, ...] = (),
+    artifacts: tuple[EmtArtifact, ...] = (),
+    solver_diagnostics: tuple[str, ...] = (),
+    validation_status: str = &#x27;not_performed&#x27;,
+    domain: str = &#x27;emt&#x27;
+)
+
+@property successful(self) → bool
+channel(self, channel_id: str) → EmtTrace
+to_dict(self) → dict</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/emt_models.py#L201">Source ↗</a></details></section><section id="emt"><h2>chargegrid.emt</h2><details id="EmtExecutionError"><summary>EmtExecutionError</summary><p></p><pre><code>class EmtExecutionError</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/emt.py#L38">Source ↗</a></details><details id="EmtBackend"><summary>EmtBackend</summary><p>A backend runs the copied native model and returns real native samples.</p><pre><code>class EmtBackend
+
+probe(self, config: EmtEngineConfig) → EmtEngineProbe
+execute(self, request: EmtEpisodeRequest, output_dir: Path, config: EmtEngineConfig, probe: EmtEngineProbe) → EmtBackendOutput</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/emt.py#L44">Source ↗</a></details><details id="register_emt_backend"><summary>register_emt_backend</summary><p>Register an application-owned adapter without changing built-in code.</p><pre><code>register_emt_backend(name: str, factory: Callable[[], EmtBackend]) → None</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/emt.py#L61">Source ↗</a></details><details id="discover_emt_backends"><summary>discover_emt_backends</summary><p>Discover names without importing optional engines or plugin modules.</p><pre><code>discover_emt_backends() → tuple[str, ...]</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/emt.py#L75">Source ↗</a></details><details id="emt_settings_path"><summary>emt_settings_path</summary><p>Platform config path; CHARGEGRID_EMT_CONFIG may select another file.</p><pre><code>emt_settings_path() → Path</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/emt.py#L111">Source ↗</a></details><details id="configure_emt_engine"><summary>configure_emt_engine</summary><p>Persist a successfully probed interpreter/binary; preserve other records.</p><pre><code>configure_emt_engine(config: EmtEngineConfig, *, settings_path: Path | None=None) → Path</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/emt.py#L140">Source ↗</a></details><details id="probe_emt_engine"><summary>probe_emt_engine</summary><p></p><pre><code>probe_emt_engine(config: EmtEngineConfig | None=None) → EmtEngineProbe</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/emt.py#L193">Source ↗</a></details><details id="run_emt_episode"><summary>run_emt_episode</summary><p>Run one native episode into a NEW artifact directory; never overwrite a run.</p><pre><code>run_emt_episode(request: EmtEpisodeRequest, output_dir: str | Path, *, config: EmtEngineConfig | None=None) → EmtEpisodeResult</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/emt.py#L353">Source ↗</a></details><details id="read_ngspice_ascii"><summary>read_ngspice_ascii</summary><p>Read one real transient raw plot, preserving the native adaptive samples.</p><pre><code>read_ngspice_ascii(path: Path, *, max_bytes: int) → EmtBackendOutput</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/emt.py#L421">Source ↗</a></details><details id="NgspiceBackend"><summary>NgspiceBackend</summary><p></p><pre><code>class NgspiceBackend
+
+probe(self, config: EmtEngineConfig) → EmtEngineProbe
+execute(self, request, output_dir, config, probe)</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/emt.py#L470">Source ↗</a></details><details id="DPsimBackend"><summary>DPsimBackend</summary><p></p><pre><code>class DPsimBackend
+
+probe(self, config: EmtEngineConfig) → EmtEngineProbe
+execute(self, request, output_dir, config, probe)</code></pre><a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/src/chargegrid/emt.py#L620">Source ↗</a></details></section><script>
+const field = document.querySelector('#filter');
+field.oninput = () => {
+ const q = field.value.toLowerCase().trim();
+ let count = 0;
+ document.querySelectorAll('section').forEach(group => {
+    group.querySelectorAll('details').forEach(entry => {
+     entry.hidden = !(entry.textContent.toLowerCase().includes(q) || group.id.includes(q));
+     if (!entry.hidden) count++;
+    });
+    group.hidden = !group.querySelector('details:not([hidden])');
+ });
+ document.querySelector('#matches').textContent = count + ' matches';
+};
+function reveal(){
+ const target = document.getElementById(location.hash.slice(1));
+ if (target && target.tagName === 'DETAILS') {
+   field.value = ''; field.oninput(); target.open = true; target.scrollIntoView();
+ }
+}
+window.addEventListener('hashchange', reveal); reveal();
+</script><footer>ChargeGrid · MIT <a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/CONTRIBUTING.md">Contribute ↗</a> <a href="https://github.com/ahmelkholy/ChargeGrid/issues">Report an issue ↗</a></footer>
+</main></body></html>

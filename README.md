@@ -1,19 +1,26 @@
-# ChargeGrid Core
+# ChargeGrid
 
-[Documentation](https://ahmelkholy.github.io/ChargeGrid-Core/) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
+[Documentation](https://ahmelkholy.github.io/ChargeGrid/) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
 
 Model EV charging sessions under shared site limits, estimate charge time with battery taper, and check native electromagnetic transient simulations against a closed-form reference.
+
+## Documentation
+
+- [Model guide](https://ahmelkholy.github.io/ChargeGrid/models.html) covers equipment limits, charging, V2G, PV, cost and emissions.
+- [API reference](https://ahmelkholy.github.io/ChargeGrid/reference.html) lists constructors, parameters, defaults and results.
+- [Solver guide](https://ahmelkholy.github.io/ChargeGrid/#engines) describes native installation, model inputs and numerical checks.
 
 ## Start with Python 3.10 or later
 
 ```sh
-git clone https://github.com/ahmelkholy/ChargeGrid-Core.git
-cd ChargeGrid-Core
+git clone https://github.com/ahmelkholy/ChargeGrid.git
+cd ChargeGrid
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install .
 python examples/battery.py
 python examples/session.py
+python examples/bidirectional.py
 ```
 
 On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`. NumPy installs with the package.

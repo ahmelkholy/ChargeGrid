@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model guide · ChargeGrid</title>
+<meta name="description" content="Run EV charging sessions, calculate battery charge time and check ngspice and DPsim transients with open-source Python examples.">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<header><nav><a class="brand" href="index.html#top"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#b9f572"/><path d="M4 17h6l4-9 4 16 4-9h6" fill="none" stroke="#102926" stroke-width="2.5"/></svg>ChargeGrid</a><a href="index.html#start">Start</a><a href="models.html">Models</a><a href="index.html#engines">Solvers</a><a href="reference.html">API</a><a href="https://github.com/ahmelkholy/ChargeGrid">GitHub ↗</a></nav></header>
+<main class="guide"><h1>Model guide</h1>
+<p>Choose a model by the quantity you need to predict. Start with a battery for a single charge time, a session for a site meter trace, or an electromagnetic transient (EMT) model for a circuit waveform.</p>
+<div class="links"><a href="#equipment">Equipment</a><a href="#battery">Battery</a><a href="#session">Sessions</a><a href="#v2g">PV and V2G</a><a href="#storage">Storage</a><a href="#native">Native circuits</a><a href="#limits">Scope</a></div>
+<section id="equipment"><small>01 / EQUIPMENT</small><h2>Follow power through the connection</h2>
+<p>Use kW for active power, kWh for stored energy, hours for session time and fractions from zero to one for state of charge (SOC). Sign is positive toward the vehicle. A negative command requests export.</p>
+<pre>Grid meter → charger → connector → vehicle inlet → battery
+  10 kW        90%        9 kW          95%       8.55 kW</pre>
+<p>In this example 1.45 kW becomes conversion loss. Each rating applies at its own boundary. A 9 kW connector limit at 90% charger efficiency permits up to 10 kW at the grid before considering the other limits.</p>
+<table><tr><th>Object</th><th>What it represents</th></tr>
+<tr><td>ConnectorSpec</td><td>A named connector and its AC or DC current type. The name describes compatibility, without certification.</td></tr>
+<tr><td>VehicleInterface</td><td>One supported inlet, directional power limits and conversion efficiencies.</td></tr>
+<tr><td>VehicleSpec</td><td>Battery capacity, power ratings, allowed SOC range, inlets and optional throughput cost.</td></tr>
+<tr><td>ChargerSpec</td><td>Grid and connector ratings, supported connectors and efficiencies in each direction.</td></tr>
+<tr><td>ChargingPort</td><td>An individual charger connection assigned to a site.</td></tr></table>
+<p><code>charging_limits</code> converts the ratings to a common grid boundary and takes the smallest applicable value. Export also needs explicit V2G permission and positive discharge ratings along the complete path.</p></section>
+<section id="battery"><small>02 / BATTERY</small><h2>Predict time or energy</h2>
+<p>Use <code>TaperBatterySpec</code> for a single pack. Let C be capacity, E current energy, M rated battery charging power, a the SOC where rated acceptance starts to fall, and η charging efficiency.</p>
+<p class="formula">For a positive request P, stored power = min(ηP, M, M × (C − E) / [C × (1 − a)]).</p>
+<p>At low SOC the pack charges at constant power. When acceptance binds, remaining capacity decays exponentially. The transition occurs at E = C − C(1 − a) × min(ηP, M) / M. A lower request pushes this breakpoint closer to full charge.</p>
+<pre><code>from chargegrid import TaperBatterySpec, advance_battery
+
+pack = TaperBatterySpec(60, 50, charge_efficiency=0.9)
+step = advance_battery(pack, initial_energy_kwh=12,
+                       duration_hours=0.5,
+                       requested_grid_power_kw=50)
+print(step.final_energy_kwh)  # 34.5</code></pre>
+<p>Adding a directional target stops transfer when reached. An unreachable target returns infinite time from <code>time_to_target</code>. Discharge is constant power with separate efficiency and a lower SOC cutoff. Enable it by setting a positive battery discharge rating. For discharge, 9 kW exported at 90% efficiency removes 10 kW from storage.</p>
+<p>Check the ledger with <code>grid_energy_kwh − battery_energy_delta_kwh = conversion_loss_kwh</code>. Use the signed energy delta even when discharging. Try the <a href="index.html#top">interactive example</a>.</p></section>
+<section id="session"><small>03 / SESSIONS</small><h2>Build a schedule</h2>
+<p><code>ChargingScenario</code> combines equipment with a TimeGrid, site profiles and sessions. Give each visit a session ID, vehicle ID, vehicle type, port, connector, arrival, departure, initial SOC and required departure SOC. The model splits input intervals at connection events. A vehicle arriving halfway through an hour can charge for only the remaining half hour.</p>
+<p>Without a schedule, each connected vehicle requests power toward its departure target. With a PowerSchedule, supply one signed row per session ID and one column per original time interval. The simulator matches rows by ID and maps refined intervals back through <code>input_time_indices</code>.</p>
+<pre><code>from chargegrid.charging_models import PowerSchedule
+
+# One vehicle, two successive commands in grid-side kW
+schedule = PowerSchedule(("s",), ((12, -9),))</code></pre>
+<p>The simulator clips requests to equipment, derating and available battery energy. It assigns limited site power first to the earliest departure and then by session ID. The discharge floor is the larger of vehicle minimum SOC and session reserve. The required departure SOC is checked separately.</p>
+<p>Read <code>connected</code> before interpreting padded values. A power row has one column per refined interval. The energy row has an extra column for the initial boundary. Integrate with each actual interval length.</p></section>
+<section id="v2g"><small>04 / WORKED EXAMPLE</small><h2>A solar site with bidirectional charging</h2>
+<p>Run <a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/examples/bidirectional.py">bidirectional.py</a> after <a href="index.html#start">installation</a>. A 60 kWh car arrives half full. The site has 2 kW of base load, an 8 kW import limit and a 4 kW export limit. Each interval lasts one hour.</p>
+<pre>python examples/bidirectional.py</pre>
+<table><tr><th>Quantity</th><th>Hour 1</th><th>Hour 2</th></tr>
+<tr><td>Available PV</td><td>4 kW</td><td>0 kW</td></tr>
+<tr><td>Requested EV power</td><td>+12 kW</td><td>−9 kW</td></tr>
+<tr><td>Delivered EV power</td><td>+10 kW</td><td>−6 kW</td></tr>
+<tr><td>Net site meter</td><td>+8 kW</td><td>−4 kW</td></tr>
+<tr><td>End energy</td><td>39 kWh</td><td>32.33 kWh</td></tr></table>
+<p>In hour one the site can supply 8 + 4 − 2 = 10 kW to the charger. At 90% efficiency the battery gains 9 kWh. In hour two, 2 kW serves local demand and 4 kW reaches the grid. The pack supplies 6 / 0.9 = 6.67 kWh. Under an export constraint the allocator reduces EV export before curtailing PV. An unavoidable base load overload remains visible as a violation.</p>
+<h3>Cost, emissions and request tracking</h3>
+<p>At 0.20 per imported kWh and 0.10 per exported kWh, net energy cost is 8 × 0.20 − 4 × 0.10 = 1.20 currency units. Gross import emissions are 8 × 0.4 = 3.2 kg. Export earns no emissions credit. Vehicle throughput cost is reported separately in the session outcome.</p>
+<p>The car leaves above its 30 kWh target, but the requests missed by 2 and 3 kWh. The result has <code>feasible=True</code>, <code>requests_followed=False</code> and <code>request_tracking_error_kwh=5</code>. Check <code>requested_schedule_feasible</code> when exact dispatch matters.</p>
+<aside>Try changing <code>run()</code> to <code>run(False)</code> in the example’s main block. Vehicle export drops to zero. The meter now imports 2 kW in the second hour.</aside></section>
+<section id="storage"><small>05 / STORAGE</small><h2>Describe a stationary battery</h2>
+<p><code>StationaryStorageSpec</code> validates site association, capacity, directional grid ratings, efficiencies and energy limits. This release exposes the equipment description only. The session simulator does not dispatch stationary storage. Use the <a href="reference.html#StationaryStorageSpec">constructor reference</a> to see its required values.</p></section>
+<section id="native"><small>06 / NATIVE MODELS</small><h2>From circuit to trace</h2>
+<p>Follow the <a href="index.html#engines">installation and solver checks</a>. The native interface uses seconds, amperes, volts, watts and joules. Session quantities use hours, kW and kWh. No automatic conversion connects the two simulations.</p>
+<ol><li>Select an engine with <code>EmtEngineConfig</code>. An explicit executable takes priority over an environment variable, saved setting or default.</li>
+<li>Describe a trusted model with <code>EmtModelSpec</code>. Declare relative entry and dependency paths. Use <code>ngspice_circuit</code> for a netlist or <code>dpsim_python</code> for a Python model.</li>
+<li>Map each <code>EmtChannel</code> to its native signal. Supply the quantity, SI unit, reference and positive direction. Check polarity before comparing traces.</li>
+<li>Choose a stop time and step sizes in <code>EmtEpisodeRequest</code>. Run into a fresh output directory and inspect the execution status. Successful execution alone cannot validate a physical model.</li></ol>
+<p>The ngspice adapter adds transient commands to the circuit. The DPsim entry point <code>build_model(episode)</code> returns a topology, logging bindings and optionally a callback to update inputs before each step. See <a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/examples/ramp.cir">the netlist</a> and <a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/examples/ramp.py">the DPsim circuit</a>.</p>
+<h3>Analytical reference</h3>
+<p>For a linear ramp of duration r to voltage V across a series resistor and inductor, define τ = L/R and u = min(t, r). Starting at zero current, the reference is</p>
+<p class="formula">i(t) = V / (Rr) × [u − τ (1 − exp(−u/τ)) exp(−(t−u)/τ)].</p>
+<p>Compare at each native timestamp. A sample count difference between adaptive and fixed steps is expected. For a new backend, implement the EmtBackend probe and execute methods and register a factory through <code>register_emt_backend</code> or the <code>chargegrid.emt_backends</code> entry point group.</p></section>
+<section id="limits"><small>07 / MODEL BOUNDARIES</small><h2>What the results establish</h2>
+<p>Session dispatch assumes constant conversion efficiency. Battery taper runs separately. The included circuit is a passive reference. The package does not infer trip queues, thermal limits, degradation dynamics, feeder voltage feasibility, optimal schedules or hardware performance.</p>
+<p><a href="reference.html">Search the API →</a> · <a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/CONTRIBUTING.md">Contribute a model →</a></p></section>
+<footer>ChargeGrid · MIT <a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/CONTRIBUTING.md">Contribute ↗</a> <a href="https://github.com/ahmelkholy/ChargeGrid/issues">Report an issue ↗</a></footer>
+</main></body></html>

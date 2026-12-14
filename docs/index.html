@@ -87,6 +87,9 @@ python examples/transient.py dpsim</code></pre>
 <p><code>probe_emt_engine(EmtEngineConfig("dpsim"))</code> reports availability, version and diagnostic. Build an EmtModelSpec with relative entry file and EmtChannel definitions in SI units. Wrap it in <code>EmtEpisodeRequest(model, stop_time_s, max_step_s, output_step_s)</code>.</p>
 <p><code>run_emt_episode(request, output_dir, config=config)</code> requires a new directory. Check <code>result.successful</code> and <code>result.diagnostic</code> before accessing <code>result.time_s</code> and <code>result.channel(name).values</code>. See the <a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/examples/transient.py">complete implementation</a>.</p></details></section>
 <section id="cite"><small>05 / CITATION</small><h2>Cite ChargeGrid</h2>
+<h3>Preprint</h3>
+<p>Elkholy, A. M. (2026). <em>ChargeGrid: Reproducible checks for EV charging and native electromagnetic transients</em> (v1.0) [Preprint]. Zenodo. <a href="https://doi.org/10.5281/zenodo.25197259">10.5281/zenodo.25197259</a> · <a href="https://zenodo.org/records/25197259/files/ChargeGrid-preprint.pdf?download=1">Download PDF</a></p>
+<h3>Software</h3>
 <p>Elkholy, A. (2026). <em>ChargeGrid: EV charging, battery taper and native electromagnetic transients</em> (v0.2.0) [Software]. Zenodo. <a href="https://doi.org/10.5281/zenodo.25196632">10.5281/zenodo.25196632</a>.</p>
 <p><a href="https://zenodo.org/records/25196632">Archived source</a> · <a href="https://doi.org/10.5281/zenodo.25196631">All versions</a> · <a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/CITATION.cff">Citation file</a></p></section>
 <footer><a href="/projects/#chargegrid">← Related research and software</a> ChargeGrid · MIT <a href="https://github.com/ahmelkholy/ChargeGrid/blob/main/CONTRIBUTING.md">Contribute ↗</a> <a href="https://github.com/ahmelkholy/ChargeGrid/issues">Report an issue ↗</a></footer>

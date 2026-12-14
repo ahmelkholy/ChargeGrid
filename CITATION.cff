@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Please cite the software version used in your work."
+message: "Cite the software version used in your work and the accompanying preprint when discussing its methods."
 title: ChargeGrid
 type: software
 version: 0.2.0
@@ -12,3 +12,14 @@ authors:
 license: MIT
 repository-code: "https://github.com/ahmelkholy/ChargeGrid"
 url: "https://ahmelkholy.github.io/ChargeGrid/"
+references:
+  - type: unpublished
+    title: "ChargeGrid: Reproducible checks for EV charging and native electromagnetic transients"
+    authors:
+      - family-names: Elkholy
+        given-names: Ahmed M.
+    year: 2026
+    version: "1.0"
+    doi: 10.5281/zenodo.25197259
+    url: "https://zenodo.org/records/25197259"
+    notes: "Preprint on Zenodo"

@@ -1,5 +1,6 @@
 # ChargeGrid
 
+[![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25196632.svg)](https://doi.org/10.5281/zenodo.25196632)
 [![Tests](https://github.com/ahmelkholy/ChargeGrid/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/ahmelkholy/ChargeGrid/actions/workflows/test.yml)
 [![Pages](https://github.com/ahmelkholy/ChargeGrid/actions/workflows/pages/pages-build-deployment/badge.svg?branch=main)](https://ahmelkholy.github.io/ChargeGrid/)
 [![Latest tag](https://img.shields.io/github/v/tag/ahmelkholy/ChargeGrid?sort=semver&label=release)](https://github.com/ahmelkholy/ChargeGrid/tags)
@@ -57,4 +58,8 @@ python examples/transient.py dpsim
 
 Only run trusted local models. They can execute code. Generated run folders may contain paths, source files and logs. Review before sharing. External solvers retain their own licenses.
 
-For citations use [CITATION.cff](CITATION.cff). Report solver versions, model inputs and time steps with your results.
+## Cite ChargeGrid
+
+Elkholy, A. (2026). *ChargeGrid: EV charging, battery taper and native electromagnetic transients* (v0.2.0) [Software]. Zenodo. [10.5281/zenodo.25196632](https://doi.org/10.5281/zenodo.25196632).
+
+Download the [archived source](https://zenodo.org/records/25196632) or use [CITATION.cff](CITATION.cff). The [all-versions DOI](https://doi.org/10.5281/zenodo.25196631) identifies the project across releases. Report solver versions, model inputs and time steps with your results.

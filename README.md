@@ -1,17 +1,19 @@
 # ChargeGrid
 
-[![Preprint DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25197259.svg)](https://doi.org/10.5281/zenodo.25197259)
-[![Software DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25196632.svg)](https://doi.org/10.5281/zenodo.25196632)
 [![Tests](https://github.com/ahmelkholy/ChargeGrid/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/ahmelkholy/ChargeGrid/actions/workflows/test.yml)
 [![Pages](https://github.com/ahmelkholy/ChargeGrid/actions/workflows/pages/pages-build-deployment/badge.svg?branch=main)](https://ahmelkholy.github.io/ChargeGrid/)
 [![Latest tag](https://img.shields.io/github/v/tag/ahmelkholy/ChargeGrid?sort=semver&label=release)](https://github.com/ahmelkholy/ChargeGrid/tags)
 [![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://github.com/ahmelkholy/ChargeGrid/blob/main/pyproject.toml)
-[![License](https://img.shields.io/github/license/ahmelkholy/ChargeGrid)](https://github.com/ahmelkholy/ChargeGrid/blob/main/LICENSE)
 [![Contributions](https://img.shields.io/badge/PRs-welcome-16845B)](https://github.com/ahmelkholy/ChargeGrid/blob/main/CONTRIBUTING.md)
 
-[Documentation](https://ahmelkholy.github.io/ChargeGrid/) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
+[Documentation](https://ahmelkholy.github.io/ChargeGrid/) · [Contributing](CONTRIBUTING.md) · [Cite ChargeGrid](#cite-chargegrid)
 
 Model EV charging sessions under shared site limits, estimate charge time with battery taper, and check native electromagnetic transient simulations against a closed-form reference.
+
+| Zenodo record | DOI | Discovery | License |
+| --- | --- | --- | --- |
+| [Preprint v1.0](https://zenodo.org/records/25197259) | [![Preprint DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25197259.svg)](https://doi.org/10.5281/zenodo.25197259) | [![OpenAIRE lookup for the preprint](https://img.shields.io/badge/OpenAIRE-lookup-0056A6)](https://explore.openaire.eu/search/result?pid=10.5281/zenodo.25197259) | [![CC BY 4.0](https://img.shields.io/badge/license-CC%20BY%204.0-176B58)](https://creativecommons.org/licenses/by/4.0/) |
+| [Software v0.2.0](https://zenodo.org/records/25196632) | [![Software DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25196632.svg)](https://doi.org/10.5281/zenodo.25196632) | [![OpenAIRE lookup for the software](https://img.shields.io/badge/OpenAIRE-lookup-0056A6)](https://explore.openaire.eu/search/result?pid=10.5281/zenodo.25196632) | [![License](https://img.shields.io/github/license/ahmelkholy/ChargeGrid)](https://github.com/ahmelkholy/ChargeGrid/blob/main/LICENSE) |
 
 ## Documentation
 
